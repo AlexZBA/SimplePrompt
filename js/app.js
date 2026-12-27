@@ -310,7 +310,7 @@ const I18n={
    [/^可能随机补抽：(.*)。$/,(_,c)=>`May draw randomly: ${c.replaceAll('、',', ')}.`],
    [/^(.*)候选已更新，当前搭配不变。$/,(_,c)=>`${c} suggestions refreshed. Your prompt is unchanged.`],
    [/^已复制 (\d+) 个英文标签。$/,(_,n)=>`Copied ${n} English tags.`],
-   [/^(\d+) 个类别 · (\d+) 个双语标签 · 自由组合，保留喜欢的灵感。$/,(_,c,n)=>`${c} categories · ${n} bilingual tags · Build a prompt, keep your inspiration.`],
+   [/^(\d+) 个类别 · (\d+) 个标签 · 自由组合，保留喜欢的灵感。$/,(_,c,n)=>`${c} categories · ${n} tags · Build a prompt, keep your inspiration.`],
    [/^查看(.*)全部标签$/,(_,c)=>`View all ${c} tags`],
    [/^(.*)最少数量$/,(_,c)=>`${c} minimum quantity`],[/^(.*)最多数量$/,(_,c)=>`${c} maximum quantity`],
    [/^(.*)参与随机$/,(_,c)=>`${c} random draws`],[/^(.*)换一批$/,(_,c)=>c?`Refresh ${c} suggestions`:'Refresh suggestions'],
@@ -347,4 +347,4 @@ render=I18n.view(render);renderCards=I18n.view(renderCards);renderResult=I18n.vi
 MobileUI.syncCards=I18n.view(MobileUI.syncCards);MobileUI.syncNav=I18n.view(MobileUI.syncNav);MobileUI.openTag=I18n.view(MobileUI.openTag);
 I18n.init();
 
-const restored=loadState();$('intro').textContent=`${DATA.length} 个类别 · ${all().length} 个双语标签 · 自由组合，保留喜欢的灵感。`;render();saveState();if(restored)message('已恢复上次搭配、保留设置、收藏和黑名单。');
+const restored=loadState();$('intro').textContent=`${DATA.length} 个类别 · ${all().length} 个标签 · 自由组合，保留喜欢的灵感。`;render();saveState();if(restored)message('已恢复上次搭配、保留设置、收藏和黑名单。');
