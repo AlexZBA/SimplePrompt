@@ -8,7 +8,9 @@ A beginner-friendly bilingual prompt builder with artist previews, favorites, a 
 
 ## Current version
 
-Version 1.6 includes 76 artists, 304 bundled previews, and 3741 bilingual tags. Artist images are served from this repository's assets/artist-images directory using relative URLs. Viewing previews requires no Python service, external image host, or login.
+Version 1.6 includes 76 artists, 304 bundled previews, and 5347 tags (3741 existing bilingual entries and 1606 new English entries). Artist images are served from this repository's assets/artist-images directory using relative URLs. Viewing previews requires no Python service, external image host, or login.
+
+The ANIMA v3 import adds opt-in categories. Search or manually enable them to use the new tags. See [import notes](./docs/ANIMA_TAG_IMPORT.md).
 
 ## Usage
 
