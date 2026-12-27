@@ -7,7 +7,7 @@ const ALL_TAGS=Object.freeze(DATA.flatMap(c=>c.tags));
 const $=id=>document.getElementById(id);
 const all=()=>ALL_TAGS;
 const lookup=new Map(all().map(t=>[t.en,t]));
-const config=Object.fromEntries(DATA.map(c=>[c.id,{enabled:c.id!=='artists',min:1,max:c.id==='attire'?3:1}]));
+const config=Object.fromEntries(DATA.map(c=>[c.id,{enabled:c.id!=='artists'&&!c.id.startsWith('anima_'),min:1,max:c.id==='attire'?3:1}]));
 const recommendations=Object.fromEntries(DATA.map(c=>[c.id,c.tags.slice(0,10).map(t=>t.en)]));
 let retained=new Set(),randomSelected=new Set(),favorites=[],blacklist=new Set(),draftRetained=null;
 let modalCategory=null,modalPage=1,hairTab='color',generationView=false,storageAvailable=true;
@@ -168,7 +168,7 @@ $('tagDialog').addEventListener('close',()=>{const id=modalCategory;FavoriteRemo
 $('generate').addEventListener('click',generate);$('reroll').addEventListener('click',()=>{newSeed();generate();});$('newSeed').addEventListener('click',()=>{newSeed();saveState();message('种子已更新，点击“按此种子生成”使用。');});
 $('seed').addEventListener('change',saveState);
 $('clearAuto').addEventListener('click',()=>{randomSelected.clear();render();saveState();message('已清除随机选择，已保留词不变。');});$('clearAll').addEventListener('click',()=>{retained.clear();randomSelected.clear();render();saveState();message('已清空搭配，收藏和黑名单不变。');});
-$('reset').addEventListener('click',()=>{retained.clear();randomSelected.clear();for(const c of DATA){config[c.id]={enabled:c.id!=='artists',min:1,max:c.id==='attire'?3:1};recommendations[c.id]=eligible(c).slice(0,10).map(t=>t.en);}generationView=false;$('seed').value=824877850;$('category').value='';render();saveState();message('已重置搭配、设置和推荐；收藏与黑名单保留。');});
+$('reset').addEventListener('click',()=>{retained.clear();randomSelected.clear();for(const c of DATA){config[c.id]={enabled:c.id!=='artists'&&!c.id.startsWith('anima_'),min:1,max:c.id==='attire'?3:1};recommendations[c.id]=eligible(c).slice(0,10).map(t=>t.en);}generationView=false;$('seed').value=824877850;$('category').value='';render();saveState();message('已重置搭配、设置和推荐；收藏与黑名单保留。');});
 $('copy').addEventListener('click',async()=>{const text=$('output').value;if(!text){message('先选择标签或随机生成。');return;}try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(text);else{$('output').focus();$('output').select();if(!document.execCommand('copy'))throw Error('copy');}message(`已复制 ${selected().length} 个英文标签。`);}catch{$('output').focus();$('output').select();message('文本已全选，请按 Ctrl+C（Mac 用 ⌘C）复制。');}});
 // Pointer gestures use a movement threshold; touch additionally requires a hold.
 let drag=null,blockClickUntil=0;
@@ -330,7 +330,7 @@ const I18n={
   document.documentElement.lang=this.lang==='en'?'en':'zh-CN';document.title=this.lang==='en'?'SimplePrompt | A Simple Prompt Tool for Beginners':'SimplePrompt | 提示词实验室';
   for(const id of ['languageButton','mobileLanguage']){const button=$(id);if(!button)continue;button.textContent=this.lang==='en'?'中文':'English';button.setAttribute('aria-label',this.lang==='en'?'Switch to Chinese':'切换为英文');button.title=this.lang==='en'?'Switch to Chinese':'切换为英文';}
  },
- updateCategories(){for(const c of DATA){const base=this.originalCategories.get(c.id),en=this.categories[c.id];c.title=this.lang==='en'?en[0]:base.title;c.desc=this.lang==='en'?en[1]:base.desc;categoryTitles.set(c.id,c.title);}for(const id of ['category','searchCategory'])for(const option of $(id).querySelectorAll('option'))if(option.value)option.textContent=DATA.find(c=>c.id===option.value)?.title||option.textContent;},
+ updateCategories(){for(const c of DATA){const base=this.originalCategories.get(c.id),source=LIBRARY.categories.find(item=>item.id===c.id),en=this.categories[c.id]||[source.titleEn||base.title,source.descEn||base.desc];c.title=this.lang==='en'?en[0]:base.title;c.desc=this.lang==='en'?en[1]:base.desc;categoryTitles.set(c.id,c.title);}for(const id of ['category','searchCategory'])for(const option of $(id).querySelectorAll('option'))if(option.value)option.textContent=DATA.find(c=>c.id===option.value)?.title||option.textContent;},
  set(language,persist=true){if(!['zh','en'].includes(language))return;const scrolls=[...document.querySelectorAll('#catalog,.side,#modalTags,.hair-group')].map(el=>[el,el.scrollTop]);const focus=document.activeElement,focusId=focus?.id,focusTag=focus?.dataset?.tag;const menuTag=MobileUI.menuTag;
   this.lang=language;if(persist){this.manual=true;try{localStorage.setItem(this.key,language);}catch{}}this.updateCategories();render();if(menuTag)$('mobileTagName').textContent=tagDisplay(lookup.get(menuTag));this.apply();for(const [el,top] of scrolls)if(el.isConnected)el.scrollTop=top;
   if(focusId)$(focusId)?.focus({preventScroll:true});else if(focusTag)$('modalTags').querySelector(`[data-tag="${CSS.escape(focusTag)}"]`)?.focus({preventScroll:true});scheduleCardFit();
